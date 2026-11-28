@@ -93,11 +93,21 @@ class TrapezoidIntegrator(BaseIntegrator):
 class SimpsonIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою Сімпсона."""
 
-    order = None
+    order = 4
     method_name = "Формула Сімпсона"
 
     def __init__(self, func, a, b):
-        pass
+        """Ініціалізує підінтегральну функцію та межі інтегрування."""
+        super().__init__(func, a, b)
 
     def integrate(self, n):
-        pass
+        """Обчислює наближене значення інтеграла для n розбиттів."""
+        inner_sum1 = 0
+        inner_sum2 = 0
+        h = (self.b - self.a) / n
+        for i in range(1, n, 2):
+            inner_sum1 += self.func(self.a + i * h)
+        for i in range(2, n - 1, 2):
+                    inner_sum2 += self.func(self.a + i * h)
+
+        return h / 3 * (self.func(self.a) + self.func(self.b) + 4 * inner_sum1 + 2 * inner_sum2)
