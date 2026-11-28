@@ -62,25 +62,32 @@ class RectangleIntegrator(BaseIntegrator):
 
     def integrate(self, n):
         """Обчислює наближене значення інтеграла для n розбиттів."""
-        I_n = 0
-        h = (self.a - self.b) / n
+        inner_sum = 0
+        h = (self.b - self.a) / n
         for i in range(0, n):
-            I_n += h * self.func(self.a + i * h + h / 2)
+            inner_sum += self.func(self.a + i * h + h / 2)
 
-        return I_n
+        return h * inner_sum
 
 
 class TrapezoidIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою трапецій."""
 
-    order = None
+    order = 2
     method_name = "Формула трапецій"
 
     def __init__(self, func, a, b):
-        pass
+        """Ініціалізує підінтегральну функцію та межі інтегрування."""
+        super().__init__(func, a, b)
 
     def integrate(self, n):
-        pass
+        """Обчислює наближене значення інтеграла для n розбиттів."""
+        inner_sum = 0
+        h = (self.b - self.a) / n
+        for i in range(1, n):
+            inner_sum += self.func(self.a + i * h)
+
+        return h * ((self.func(self.a) + self.func(self.b)) / 2 + inner_sum)
 
 
 class SimpsonIntegrator(BaseIntegrator):
