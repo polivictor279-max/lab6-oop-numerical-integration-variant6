@@ -28,24 +28,32 @@ class BaseIntegrator:
         """Обчислює наближене значення інтеграла для n розбиттів."""
         raise NotImplementedError
 
-    def adaptive_integrate(self, eps=1e-4, initial_n=2):
-        """Знаходить інтеграл із заданою точністю eps за правилом Рунге."""
+    def adaptive_integrate(self, eps=1e-4, initial_n=2, log_printing=False):
+        """Знаходить інтеграл із заданою точністю eps за правилом Рунге. За потреби виводить історію обрахунку"""
         n = initial_n
         I_2n = self.integrate(2 * n)
         I_n = self.integrate(n)
+        if log_printing:
+            print(f'n = {n} --> I = {I_n:.7f}')
         while abs(I_2n - I_n) / (2 ** self.order - 1) >= eps:
             n *= 2
+            I_n = I_2n
             I_2n = self.integrate(2 * n)
-            I_n = self.integrate(n)
+            if log_printing:
+                print(f'n = {n} --> I = {I_n:.7f}')
 
-        return I_2n + (I_2n - I_n) / (2 ** self.order - 1)
+        I_refined = I_2n + (I_2n - I_n) / (2 ** self.order - 1)
+        if log_printing:
+            delta = abs(I_2n - I_n) / (2 ** self.order - 1)
+            print(f'Уточнений результат: {I_refined:.7f} (n_min = {n}, похибка ≈ {delta:.2e})\n')
+        return I_refined
         
 
     def __str__(self):
         """Повертає рядкове представлення об'єкта інтегратора."""
         return (
             f"{self.method_name} на відрізку [{self.a}, {self.b}] "
-            f"(порядок точності p={self.order})"
+            f"(порядок точності O(h^{self.order})"
         )
 
 
