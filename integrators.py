@@ -9,6 +9,8 @@ class BaseIntegrator:
 
     def __init__(self, func, a, b):
         """Ініціалізує підінтегральну функцію та межі інтегрування."""
+        if not self.validate_bounds(a, b):
+            raise ValueError(f"Некоректні межі інтегрування: a={a}, b={b}.")
         self.func = func
         self.a = a
         self.b = b
@@ -22,6 +24,8 @@ class BaseIntegrator:
     @staticmethod
     def validate_bounds(a, b):
         """Перевіряє коректність меж інтегрування."""
+        if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            return False
         return a < b
 
     def integrate(self, n):
@@ -30,6 +34,13 @@ class BaseIntegrator:
 
     def adaptive_integrate(self, eps=1e-4, initial_n=2, log_printing=False):
         """Знаходить інтеграл із заданою точністю eps за правилом Рунге. За потреби виводить історію обрахунку"""
+        if eps <= 0:
+            raise ValueError("Точність eps має бути додатною.")
+        if initial_n < 1:
+            raise ValueError("Початкова кількість розбиттів має бути не менше 1.")
+        if initial_n % 2 == 1:
+            raise ValueError("Початкова кількість розбиттів має бути парною.")
+        
         n = initial_n
         I_2n = self.integrate(2 * n)
         I_n = self.integrate(n)
@@ -45,7 +56,8 @@ class BaseIntegrator:
         I_refined = I_2n + (I_2n - I_n) / (2 ** self.order - 1)
         if log_printing:
             delta = abs(I_2n - I_n) / (2 ** self.order - 1)
-            print(f'Уточнений результат: {I_refined:.7f} (n_min = {n}, похибка ≈ {delta:.2e})\n')
+            print(f'n = {2*n} --> I = {I_2n:.7f}')
+            print(f'Уточнений результат: {I_refined:.7f} (n_min = {2*n}, похибка ≈ {delta:.2e})\n')
         return I_refined
         
 
@@ -53,7 +65,7 @@ class BaseIntegrator:
         """Повертає рядкове представлення об'єкта інтегратора."""
         return (
             f"{self.method_name} на відрізку [{self.a}, {self.b}] "
-            f"(порядок точності O(h^{self.order})"
+            f"(порядок точності O(h^{self.order}))"
         )
 
 
@@ -116,6 +128,6 @@ class SimpsonIntegrator(BaseIntegrator):
         for i in range(1, n, 2):
             inner_sum1 += self.func(self.a + i * h)
         for i in range(2, n - 1, 2):
-                    inner_sum2 += self.func(self.a + i * h)
+            inner_sum2 += self.func(self.a + i * h)
 
         return h / 3 * (self.func(self.a) + self.func(self.b) + 4 * inner_sum1 + 2 * inner_sum2)
