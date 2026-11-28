@@ -9,17 +9,20 @@ class BaseIntegrator:
 
     def __init__(self, func, a, b):
         """Ініціалізує підінтегральну функцію та межі інтегрування."""
-        pass
+        self.func = func
+        self.a = a
+        self.b = b
 
     @classmethod
     def from_dict(cls, func, params):
         """Альтернативний конструктор для створення інтегратора зі словника."""
-        pass
+        a, b = params.get('a'), params.get('b')
+        return cls(func, a, b)
 
     @staticmethod
     def validate_bounds(a, b):
         """Перевіряє коректність меж інтегрування."""
-        pass
+        return a < b
 
     def integrate(self, n):
         """Обчислює наближене значення інтеграла для n розбиттів."""
@@ -27,11 +30,23 @@ class BaseIntegrator:
 
     def adaptive_integrate(self, eps=1e-4, initial_n=2):
         """Знаходить інтеграл із заданою точністю eps за правилом Рунге."""
-        pass
+        n = initial_n
+        I_2n = self.integrate(2 * n)
+        I_n = self.integrate(n)
+        while abs(I_2n - I_n) / (2 ** self.order - 1) >= eps:
+            n *= 2
+            I_2n = self.integrate(2 * n)
+            I_n = self.integrate(n)
+
+        return I_2n + (I_2n - I_n) / (2 ** self.order - 1)
+        
 
     def __str__(self):
         """Повертає рядкове представлення об'єкта інтегратора."""
-        pass
+        return (
+            f"{self.method_name} на відрізку [{self.a}, {self.b}] "
+            f"(порядок точності p={self.order})"
+        )
 
 
 class RectangleIntegrator(BaseIntegrator):
