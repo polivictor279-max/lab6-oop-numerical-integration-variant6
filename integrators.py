@@ -52,14 +52,22 @@ class BaseIntegrator:
 class RectangleIntegrator(BaseIntegrator):
     """Обчислення інтеграла складеною формулою середніх прямокутників."""
 
-    order = None
+    order = 2
     method_name = "Формула прямокутників"
 
     def __init__(self, func, a, b):
-        pass
+        """Ініціалізує підінтегральну функцію та межі інтегрування."""
+        super().__init__(func, a, b)
+        
 
     def integrate(self, n):
-        pass
+        """Обчислює наближене значення інтеграла для n розбиттів."""
+        I_n = 0
+        h = (self.a - self.b) / n
+        for i in range(0, n):
+            I_n += h * self.func(self.a + i * h + h / 2)
+
+        return I_n
 
 
 class TrapezoidIntegrator(BaseIntegrator):
