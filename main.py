@@ -16,14 +16,14 @@ def target_function(x):
 
 def main():
     """Точка входу програми."""
-    a = 0
-    b = 1
+    
+    limits = {'a': 0, 'b': 1}
     eps = 0.00003
 
     methods = [
-        RectangleIntegrator(target_function, a, b), 
-        TrapezoidIntegrator(target_function, a, b),
-        SimpsonIntegrator(target_function, a, b)
+        RectangleIntegrator.from_dict(target_function, limits), 
+        TrapezoidIntegrator.from_dict(target_function, limits),
+        SimpsonIntegrator.from_dict(target_function, limits)
         ]
     
     for method in methods:
